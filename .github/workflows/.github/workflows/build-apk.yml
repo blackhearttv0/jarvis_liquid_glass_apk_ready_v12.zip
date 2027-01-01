@@ -9,24 +9,23 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
-
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-      - name: Wrap web app with Capacitor
+      - name: Wrap single HTML with Capacitor
         run: |
           mkdir -p web
-          cp -r index.html src assets config web/
+          if [ -f aetherbubble_standalone.html ]; then
+            cp aetherbubble_standalone.html web/index.html
+          else
+            cp index.html web/index.html
+          fi
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "JARVIS Glass" "com.jarvis.liquidglass" --web-dir=web
@@ -39,7 +38,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: jarvis-liquid-glass-apk
